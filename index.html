@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bacteriocins from Enterococcus spp. — Kateryna Petrenko (MHH)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --ink-navy: #0F172A;
+      --mhh-teal: #0F766E;
+      --bio-navy: #1E3A8A;
+      --amber-accent: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E2E8F0;
+      color: var(--ink-navy);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Crisp Modern Studio Backdrop */
+    .studio-shell {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(15, 118, 110, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(30, 58, 138, 0.08), transparent 40%),
+        linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 100%);
+    }
+
+    /* 16:9 Responsive Widescreen Stage */
+    .stage-container {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      min-height: 0;
+    }
+
+    .slide-canvas {
+      width: min(96vw, calc((100vh - 104px) * (16 / 9)));
+      height: min(calc(96vw * (9 / 16)), calc(100vh - 104px));
+      background-color: #F8FAFC;
+      border-radius: 18px;
+      box-shadow:
+        0 20px 50px -12px rgba(15, 23, 42, 0.22),
+        0 0 0 1px rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.is-fullscreen .stage-container {
+      padding: 6px;
+    }
+
+    body.is-fullscreen .slide-canvas {
+      width: min(98.5vw, calc((100vh - 16px) * (16 / 9)));
+      height: min(calc(98.5vw * (9 / 16)), calc(100vh - 16px));
+    }
+
+    body.is-fullscreen #top-bar,
+    body.is-fullscreen #bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-fullscreen.bars-visible #top-bar,
+    body.is-fullscreen.bars-visible #bottom-bar {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Slide Transitions */
+    .slide-panel {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(18px);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+      display: flex;
+      flex-direction: column;
+      background-color: #F8FAFC;
+    }
+
+    .slide-panel.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .top-spectrum-bar {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, #1E3A8A 0%, #0F766E 55%, #D97706 100%);
+      flex-shrink: 0;
+    }
+
+    .bio-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    .notes-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .notes-scroll::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="studio-shell flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- =========================================================
+       TOP PRESENTER BAR (5:00 TIMER, FULLSCREEN & NOTES TOGGLE)
+       ========================================================= -->
+  <header id="top-bar" class="h-12 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 z-30 transition-opacity duration-200">
+    <!-- Left: Title & Slide Indicator -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#0F766E] shrink-0"></span>
+      <span class="text-xs sm:text-sm font-bold text-[#0F172A] truncate">MHH Lab Meeting · Kateryna Petrenko</span>
+      <span id="top-slide-badge" class="hidden md:inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono-tech text-xs font-semibold">
+        Slide 1 / 5
+      </span>
+    </div>
+
+    <!-- Center: Live 5:00 Countdown Timer (Shortcut: T) -->
+    <div class="flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+      <button id="timer-toggle-btn" title="Start / Pause 5:00 Timer (T)" class="px-2.5 py-0.5 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold transition">
+        Start [T]
+      </button>
+      <span id="timer-display" class="font-mono-tech text-xs sm:text-sm font-bold text-[#0F766E] px-1.5">
+        05:00
+      </span>
+      <button id="timer-reset-btn" title="Reset Timer" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded hover:bg-slate-200/70 transition">
+        Reset
+      </button>
+    </div>
+
+    <!-- Right: Speaker Notes & Fullscreen -->
+    <div class="flex items-center gap-2">
+      <button id="notes-toggle-btn" title="Toggle Speaker Notes (N)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition">
+        <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Speaker Notes (N)</span>
+      </button>
+
+      <button id="fullscreen-btn" title="Toggle Fullscreen (F)" class="px-3 py-1 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden sm:inline">Fullscreen (F)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN 16:9 SLIDE VIEWPORT
+       ========================================================= -->
+  <main class="stage-container">
+    <div id="slide-canvas" class="slide-canvas">
+      <div class="top-spectrum-bar"></div>
+
+      <!-- =====================================================
+           SLIDE 1: TITLE SLIDE
+           ===================================================== -->
+      <section class="slide-panel active" data-slide="1" aria-label="Slide 1: Title Slide">
+        <div class="flex-1 flex flex-col justify-between px-8 py-6 md:px-12 md:py-8 relative">
+          
+          <!-- Decorative Minimalist Molecular / Peptide SVG Graphic (Right) -->
+          <svg class="absolute right-0 top-0 h-full w-2/5 pointer-events-none opacity-90" viewBox="0 0 480 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="380" cy="140" r="190" fill="#0F766E" fill-opacity="0.06" />
+            <circle cx="410" cy="430" r="170" fill="#1E3A8A" fill-opacity="0.06" />
+            <circle cx="290" cy="310" r="120" fill="#D97706" fill-opacity="0.05" />
+            <!-- Stylized Peptide Backbone & Residues -->
+            <g transform="translate(275, 100)">
+              <path d="M25 15 C 85 80, 15 160, 80 230 C 135 290, 50 355, 100 420" stroke="#0F766E" stroke-opacity="0.28" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="25" cy="15" r="11" fill="#1E3A8A" fill-opacity="0.18" stroke="#1E3A8A" stroke-width="2"/>
+              <circle cx="56" cy="86" r="13" fill="#0F766E" fill-opacity="0.18" stroke="#0F766E" stroke-width="2"/>
+              <circle cx="48" cy="160" r="11" fill="#D97706" fill-opacity="0.2" stroke="#D97706" stroke-width="2"/>
+              <circle cx="80" cy="230" r="14" fill="#1E3A8A" fill-opacity="0.18" stroke="#1E3A8A" stroke-width="2"/>
+              <circle cx="92" cy="316" r="12" fill="#0F766E" fill-opacity="0.18" stroke="#0F766E" stroke-width="2"/>
+              <circle cx="100" cy="420" r="11" fill="#D97706" fill-opacity="0.2" stroke="#D97706" stroke-width="2"/>
+            </g>
+          </svg>
+
+          <!-- Top Header Badges -->
+          <div class="flex flex-wrap items-center justify-between gap-2 z-10">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-[#0F766E] border border-teal-200">
+                Hannover Medical School (MHH)
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-[#D97706] border border-amber-200">
+                AG Yevsa
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#1E3A8A] border border-blue-200">
+                Odesa I.I. Mechnikov National University
+              </span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 shadow-sm">
+              December 4, 2026
+            </span>
+          </div>
+
+          <!-- Center Title Block -->
+          <div class="my-auto max-w-4xl z-10 pr-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-100/80 text-[#0F766E] text-[11px] font-extrabold uppercase tracking-widest mb-3.5">
+              December 4, 2026 • Lab Meeting Presentation
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-[2.4rem] font-extrabold text-[#0F172A] leading-[1.18] tracking-tight">
+              In Vitro Evaluation of <span class="text-[#0F766E]">Wound Healing</span> and <span class="text-[#1E3A8A]">Anticancer Activity</span> of <em>Enterococcus</em> Bacteriocins
+            </h1>
+            <p class="text-sm sm:text-base md:text-lg font-medium text-slate-600 mt-3">
+              From Antimicrobial Peptide Purification to Eukaryotic Cell Bioassays
+            </p>
+          </div>
+
+          <!-- Bottom Metadata Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 z-10 pt-3 border-t border-slate-200">
+            <div class="md:col-span-7 bio-card p-3.5 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                KP
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-[#0F172A]">
+                  Kateryna Petrenko — 4th-year B.Sc. Student in Biotechnology and Bioengineering
+                </div>
+                <div class="text-xs text-slate-600 mt-1 leading-snug">
+                  Dept. of Gastroenterology, Hepatology, Infectious Diseases and Endocrinology, Hannover Medical School (MHH)
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 bio-card p-3.5 flex items-start gap-3 bg-slate-50/80">
+              <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#1E3A8A] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Supervisors</div>
+                <div class="text-xs sm:text-[13px] font-bold text-[#0F172A] mt-0.5">
+                  Dr. rer. nat. Tetyana Yevsa (MHH)
+                </div>
+                <div class="text-xs sm:text-[13px] font-bold text-[#0F172A] mt-0.5">
+                  PhD, Assoc. Prof. Andrii Merlich (ONU)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center text-[11px] text-slate-400 mt-2">
+            <span>MHH • AG Yevsa • ONU</span>
+            <span class="font-mono-tech font-bold text-slate-500">01 / 05</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 2: INTRODUCTION & PRIOR RESEARCH (ODESA)
+           2 LARGE VISUAL CARDS ONLY (NO PARAGRAPHS, NO MHH WORK)
+           ===================================================== -->
+      <section class="slide-panel" data-slide="2" aria-label="Slide 2: Introduction and Prior Research">
+        <div class="flex-1 flex flex-col justify-between px-7 py-5 md:px-10 md:py-6">
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              Introduction &amp; Prior Research (Odesa)
+            </h2>
+            <span class="font-mono-tech text-xs font-bold text-slate-500">02 / 05</span>
+          </div>
+
+          <!-- 2 EQUAL-WIDTH LARGE VISUAL CARDS SIDE-BY-SIDE -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 py-3 min-h-0">
+            
+            <!-- LEFT CARD: Mechanism of Action -->
+            <div class="bio-card p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-teal-50 text-[#0F766E] text-xs font-extrabold uppercase tracking-wider">
+                  Mechanism of Action
+                </span>
+                <span class="px-2.5 py-0.5 rounded bg-blue-50 text-[#1E3A8A] text-[11px] font-extrabold">
+                  Bacteriocins
+                </span>
+              </div>
+
+              <!-- High-Clarity Scientific SVG Diagram -->
+              <svg viewBox="0 0 420 300" class="w-full h-full max-h-[295px]" xmlns="http://www.w3.org/2000/svg">
+                <!-- (1) Bacterial Ribosome -> Cationic Bacteriocin Peptide -->
+                <g transform="translate(20, 6)">
+                  <rect x="0" y="0" width="380" height="68" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <!-- Ribosome -->
+                  <ellipse cx="62" cy="28" rx="34" ry="16" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+                  <ellipse cx="62" cy="44" rx="26" ry="10" fill="#99F6E4" stroke="#0F766E" stroke-width="2"/>
+                  <text x="62" y="32" font-size="10" font-weight="800" text-anchor="middle" fill="#0F172A">Ribosome</text>
+
+                  <!-- Arrow -->
+                  <path d="M106 34 H148" stroke="#0F766E" stroke-width="2.5"/>
+                  <polygon points="154,34 146,29 146,39" fill="#0F766E"/>
+
+                  <!-- Cationic Bacteriocin Peptide -->
+                  <g transform="translate(168, 12)">
+                    <circle cx="14" cy="18" r="8.5" fill="#1E3A8A"/>
+                    <text x="14" y="21" font-size="9" font-weight="800" text-anchor="middle" fill="#FFFFFF">+</text>
+                    <circle cx="34" cy="12" r="8.5" fill="#0F766E"/>
+                    <circle cx="54" cy="18" r="8.5" fill="#1E3A8A"/>
+                    <text x="54" y="21" font-size="9" font-weight="800" text-anchor="middle" fill="#FFFFFF">+</text>
+                    <circle cx="74" cy="12" r="8.5" fill="#D97706"/>
+                    <circle cx="94" cy="18" r="8.5" fill="#1E3A8A"/>
+                    <text x="94" y="21" font-size="9" font-weight="800" text-anchor="middle" fill="#FFFFFF">+</text>
+                    <text x="54" y="44" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1E3A8A">Cationic Bacteriocin Peptide</text>
+                  </g>
+                </g>
+
+                <!-- Downward Arrow -->
+                <path d="M210 76 V96" stroke="#1E3A8A" stroke-width="2.5"/>
+                <polygon points="210,101 205,93 215,93" fill="#1E3A8A"/>
+
+                <!-- (2)-(4) Receptor Binding (Man-PTS / Lipid II), Oligomerization, Pore Formation & Leakage -->
+                <g transform="translate(20, 104)">
+                  <rect x="0" y="0" width="380" height="132" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+
+                  <!-- Left Lipid Bilayer -->
+                  <g fill="#94A3B8">
+                    <circle cx="24" cy="54" r="5"/><circle cx="38" cy="54" r="5"/><circle cx="52" cy="54" r="5"/><circle cx="66" cy="54" r="5"/><circle cx="80" cy="54" r="5"/>
+                    <circle cx="24" cy="88" r="5"/><circle cx="38" cy="88" r="5"/><circle cx="52" cy="88" r="5"/><circle cx="66" cy="88" r="5"/><circle cx="80" cy="88" r="5"/>
+                  </g>
+                  <path d="M24 59 V83 M38 59 V83 M52 59 V83 M66 59 V83 M80 59 V83" stroke="#CBD5E1" stroke-width="2"/>
+
+                  <!-- Receptor Docking (Man-PTS / Lipid II) -->
+                  <rect x="94" y="48" width="22" height="46" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                  <text x="105" y="34" font-size="9" font-weight="800" text-anchor="middle" fill="#B45309">Man-PTS /</text>
+                  <text x="105" y="44" font-size="9" font-weight="800" text-anchor="middle" fill="#B45309">Lipid II</text>
+
+                  <!-- Middle Lipid Bilayer -->
+                  <g fill="#94A3B8">
+                    <circle cx="130" cy="54" r="5"/><circle cx="144" cy="54" r="5"/><circle cx="158" cy="54" r="5"/>
+                    <circle cx="130" cy="88" r="5"/><circle cx="144" cy="88" r="5"/><circle cx="158" cy="88" r="5"/>
+                  </g>
+                  <path d="M130 59 V83 M144 59 V83 M158 59 V83" stroke="#CBD5E1" stroke-width="2"/>
+
+                  <!-- Oligomerized Transmembrane Pore -->
+                  <rect x="176" y="44" width="13" height="54" rx="5" fill="#1E3A8A"/>
+                  <rect x="231" y="44" width="13" height="54" rx="5" fill="#1E3A8A"/>
+                  <rect x="189" y="48" width="42" height="46" fill="#FEF2F2"/>
+                  <text x="210" y="114" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1E3A8A">Transmembrane Pore Formation</text>
+
+                  <!-- Rapid Outward Leakage Arrows -->
+                  <path d="M210 98 V14" stroke="#DC2626" stroke-width="3"/>
+                  <polygon points="210,7 204,17 216,17" fill="#DC2626"/>
+
+                  <!-- Leaked Intracellular Components: K+, ATP, Amino Acids -->
+                  <g transform="translate(248, 8)">
+                    <circle cx="12" cy="10" r="6" fill="#DC2626"/>
+                    <text x="23" y="14" font-size="10" font-weight="800" fill="#DC2626">K⁺</text>
+
+                    <circle cx="56" cy="10" r="6" fill="#D97706"/>
+                    <text x="67" y="14" font-size="10" font-weight="800" fill="#B45309">ATP</text>
+
+                    <circle cx="12" cy="28" r="6" fill="#0F766E"/>
+                    <text x="23" y="32" font-size="10" font-weight="800" fill="#0F766E">Amino Acids</text>
+                  </g>
+
+                  <!-- Right Lipid Bilayer -->
+                  <g fill="#94A3B8">
+                    <circle cx="260" cy="54" r="5"/><circle cx="274" cy="54" r="5"/><circle cx="288" cy="54" r="5"/><circle cx="302" cy="54" r="5"/><circle cx="316" cy="54" r="5"/><circle cx="330" cy="54" r="5"/><circle cx="344" cy="54" r="5"/><circle cx="358" cy="54" r="5"/>
+                    <circle cx="260" cy="88" r="5"/><circle cx="274" cy="88" r="5"/><circle cx="288" cy="88" r="5"/><circle cx="302" cy="88" r="5"/><circle cx="316" cy="88" r="5"/><circle cx="330" cy="88" r="5"/><circle cx="344" cy="88" r="5"/><circle cx="358" cy="88" r="5"/>
+                  </g>
+                  <path d="M260 59 V83 M274 59 V83 M288 59 V83 M302 59 V83 M316 59 V83 M330 59 V83 M344 59 V83 M358 59 V83" stroke="#CBD5E1" stroke-width="2"/>
+                </g>
+
+                <!-- Downward Arrow -->
+                <path d="M210 238 V254" stroke="#DC2626" stroke-width="2.5"/>
+                <polygon points="210,259 205,251 215,251" fill="#DC2626"/>
+
+                <!-- (5) Membrane Depolarization & Bacterial Cell Death -->
+                <g transform="translate(45, 261)">
+                  <rect x="0" y="0" width="330" height="34" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+                  <text x="165" y="21" font-size="11.5" font-weight="800" text-anchor="middle" fill="#B91C1C">
+                    Membrane Depolarization &amp; Bacterial Cell Death
+                  </text>
+                </g>
+              </svg>
+
+              <!-- Minimal Visual Pill Tags -->
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-slate-100">
+                <span class="px-2.5 py-1 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200 text-[11px] font-bold">
+                  GRAS Lactic Acid Bacteria
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-200 text-[11px] font-bold">
+                  Ribosomal Peptides
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-[#D97706] border border-amber-200 text-[11px] font-bold">
+                  Membrane Pore Formation
+                </span>
+              </div>
+            </div>
+
+            <!-- RIGHT CARD: Prior Research (Odesa) -->
+            <div class="bio-card p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-blue-50 text-[#1E3A8A] text-xs font-extrabold uppercase tracking-wider">
+                  Prior Research (Odesa)
+                </span>
+                <span class="text-xs font-extrabold italic text-[#0F766E]">
+                  Enterococcus italicus ONU 547
+                </span>
+              </div>
+
+              <!-- Clean Bar Chart SVG -->
+              <div class="my-auto bg-slate-50 rounded-xl border border-slate-200/80 p-3">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 text-center mb-1">
+                  Growth Inhibition (%) by <em>E. italicus</em> ONU 547
+                </div>
+                <svg viewBox="0 0 380 190" class="w-full h-auto max-h-[195px]" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Grid Lines -->
+                  <line x1="42" y1="22" x2="362" y2="22" stroke="#E2E8F0" stroke-width="1"/>
+                  <line x1="42" y1="62" x2="362" y2="62" stroke="#E2E8F0" stroke-width="1"/>
+                  <line x1="42" y1="102" x2="362" y2="102" stroke="#E2E8F0" stroke-width="1"/>
+                  <line x1="42" y1="142" x2="362" y2="142" stroke="#94A3B8" stroke-width="1.5"/>
+
+                  <text x="34" y="25" font-size="9.5" font-weight="700" text-anchor="end" fill="#64748B">60%</text>
+                  <text x="34" y="85" font-size="9.5" font-weight="700" text-anchor="end" fill="#64748B">30%</text>
+                  <text x="34" y="145" font-size="9.5" font-weight="700" text-anchor="end" fill="#64748B">0%</text>
+
+                  <!-- E. faecalis ATCC 29212: 54.0% -->
+                  <rect x="60" y="34" width="54" height="108" rx="6" fill="#0F766E"/>
+                  <text x="87" y="27" font-size="11" font-weight="800" text-anchor="middle" fill="#0F766E">54.0%</text>
+                  <text x="87" y="157" font-size="9.5" font-weight="800" font-style="italic" text-anchor="middle" fill="#0F172A">E. faecalis</text>
+                  <text x="87" y="170" font-size="8.5" font-weight="600" text-anchor="middle" fill="#64748B">ATCC 29212</text>
+
+                  <!-- L. ivanovii DSMZ 20750: 53.8% -->
+                  <rect x="138" y="34.4" width="54" height="107.6" rx="6" fill="#1E3A8A"/>
+                  <text x="165" y="27" font-size="11" font-weight="800" text-anchor="middle" fill="#1E3A8A">53.8%</text>
+                  <text x="165" y="157" font-size="9.5" font-weight="800" font-style="italic" text-anchor="middle" fill="#0F172A">L. ivanovii</text>
+                  <text x="165" y="170" font-size="8.5" font-weight="600" text-anchor="middle" fill="#64748B">DSMZ 20750</text>
+
+                  <!-- P. aeruginosa B-329: 17.8% -->
+                  <rect x="216" y="106.4" width="54" height="35.6" rx="5" fill="#D97706"/>
+                  <text x="243" y="99" font-size="11" font-weight="800" text-anchor="middle" fill="#B45309">17.8%</text>
+                  <text x="243" y="157" font-size="9.5" font-weight="800" font-style="italic" text-anchor="middle" fill="#0F172A">P. aeruginosa</text>
+                  <text x="243" y="170" font-size="8.5" font-weight="600" text-anchor="middle" fill="#64748B">B-329</text>
+
+                  <!-- K. pneumoniae ATCC 10031: 9.7% -->
+                  <rect x="294" y="122.6" width="54" height="19.4" rx="4" fill="#64748B"/>
+                  <text x="321" y="115" font-size="11" font-weight="800" text-anchor="middle" fill="#475569">9.7%</text>
+                  <text x="321" y="157" font-size="9.5" font-weight="800" font-style="italic" text-anchor="middle" fill="#0F172A">K. pneumoniae</text>
+                  <text x="321" y="170" font-size="8.5" font-weight="600" text-anchor="middle" fill="#64748B">ATCC 10031</text>
+                </svg>
+              </div>
+
+              <!-- Visual Summary Badges at Bottom (Icons + Short Numbers/Labels Only) -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+                <div class="rounded-xl bg-teal-50 border border-teal-200 p-2 flex flex-col items-center justify-center text-center">
+                  <svg class="w-4 h-4 text-[#0F766E] mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                  </svg>
+                  <span class="text-[10.5px] font-extrabold text-[#0F766E] leading-tight">Biofilm Reduction: 48–52%</span>
+                </div>
+
+                <div class="rounded-xl bg-blue-50 border border-blue-200 p-2 flex flex-col items-center justify-center text-center">
+                  <svg class="w-4 h-4 text-[#1E3A8A] mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                  </svg>
+                  <span class="text-[10px] font-extrabold text-[#1E3A8A] leading-tight">90% (NH₄)₂SO₄ + Anion-Exchange Chromatography</span>
+                </div>
+
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-2 flex flex-col items-center justify-center text-center">
+                  <svg class="w-4 h-4 text-[#D97706] mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span class="text-[10px] font-extrabold text-[#B45309] leading-tight">antiSMASH &amp; Tricine-SDS-PAGE</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 3: AIMS OF STUDY (MHH TEST SAMPLES + 2 AIMS)
+           ===================================================== -->
+      <section class="slide-panel" data-slide="3" aria-label="Slide 3: Aims of Study">
+        <div class="flex-1 flex flex-col justify-between px-7 py-5 md:px-10 md:py-6">
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              Aims of Study
+            </h2>
+            <span class="font-mono-tech text-xs font-bold text-slate-500">03 / 05</span>
+          </div>
+
+          <!-- Top Banner: MHH Test Samples (Exclusively here to avoid Slide 2 repetition) -->
+          <div class="rounded-2xl bg-[#0F172A] text-white px-5 py-3.5 mt-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#0F766E] text-white font-extrabold uppercase tracking-wider text-[11px]">
+                Producer Strains
+              </span>
+              <span class="font-bold"><em>Enterococcus italicus</em> ONU 547 &amp; <em>Enterococcus faecium</em> Vg</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-teal-900/70 border border-teal-500/40 text-teal-200 font-bold">
+                Purified Bacteriocins
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-900/70 border border-blue-500/40 text-blue-200 font-bold">
+                Cell-Free Culture Fluids
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-900/60 border border-amber-500/40 text-amber-200 font-bold">
+                Controls: Nisin, KPB, MRS
+              </span>
+            </div>
+          </div>
+
+          <!-- Two Clear Side-by-Side Aim Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-3.5 flex-1">
+            
+            <!-- Aim 1: Wound Healing & Biocompatibility -->
+            <div class="bio-card p-5 sm:p-6 flex flex-col justify-between border-t-4 border-t-[#0F766E] bg-gradient-to-b from-white to-teal-50/30">
+              <div>
+                <div class="flex items-center justify-between mb-3.5">
+                  <span class="px-3 py-1 rounded-full bg-teal-100 text-[#0F766E] text-xs font-extrabold uppercase tracking-wider">
+                    Aim 1 · Tissue Regeneration
+                  </span>
+                  <div class="w-10 h-10 rounded-2xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#0F172A] mb-3">
+                  Wound Healing &amp; Biocompatibility
+                </h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0F766E] mt-2 shrink-0"></span>
+                    <span>Assess basal cytotoxicity and determine non-toxic working concentrations on skin cells (<strong>HaCaT</strong> keratinocytes &amp; <strong>CBA-310</strong> fibroblasts).</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0F766E] mt-2 shrink-0"></span>
+                    <span>Quantify cell migration and artificial wound closure kinetics over <strong>24–48 h</strong>.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-teal-200/60 flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-lg bg-white border border-teal-200 text-[#0F766E] text-xs font-bold">
+                  HaCaT Keratinocytes
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-white border border-teal-200 text-[#0F766E] text-xs font-bold">
+                  CBA-310 Fibroblasts
+                </span>
+              </div>
+            </div>
+
+            <!-- Aim 2: Anticancer Activity Screening (NO SPECIFIC CANCER LINES NAMED) -->
+            <div class="bio-card p-5 sm:p-6 flex flex-col justify-between border-t-4 border-t-[#1E3A8A] bg-gradient-to-b from-white to-blue-50/30">
+              <div>
+                <div class="flex items-center justify-between mb-3.5">
+                  <span class="px-3 py-1 rounded-full bg-blue-100 text-[#1E3A8A] text-xs font-extrabold uppercase tracking-wider">
+                    Aim 2 · Oncology Screening
+                  </span>
+                  <div class="w-10 h-10 rounded-2xl bg-blue-100/80 text-[#1E3A8A] flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="4" />
+                      <path stroke-linecap="round" d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#0F172A] mb-3">
+                  Anticancer Activity Screening
+                </h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#1E3A8A] mt-2 shrink-0"></span>
+                    <span>Evaluate dose- and time-dependent cytotoxic and antiproliferative effects on <strong>tumor cell lines</strong> (<strong>24 h &amp; 48 h</strong>).</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#1E3A8A] mt-2 shrink-0"></span>
+                    <span>Characterize cellular response pathways: metabolic viability, biomass, senescence, and apoptosis/necrosis.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-blue-200/60 flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-lg bg-white border border-blue-200 text-[#1E3A8A] text-xs font-bold">
+                  Tumor Cell Lines
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-white border border-blue-200 text-[#1E3A8A] text-xs font-bold">
+                  24 h &amp; 48 h Readouts
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 4: EXPERIMENTAL METHODS (PURELY VISUAL DIAGRAMS ONLY)
+           ===================================================== -->
+      <section class="slide-panel" data-slide="4" aria-label="Slide 4: Experimental Methods">
+        <div class="flex-1 flex flex-col justify-between px-7 py-5 md:px-10 md:py-6">
+          
+          <!-- Main Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              Experimental Methods
+            </h2>
+            <span class="font-mono-tech text-xs font-bold text-slate-500">04 / 05</span>
+          </div>
+
+          <!-- Two Visual Panels: Left 55% (7 cols), Right 45% (5 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 pt-3 pb-1 min-h-0">
+            
+            <!-- LEFT PANEL (55% / 7 cols): Wound Healing — Scratch Assay (Detailed 4-Stage Visual Workflow) -->
+            <div class="lg:col-span-7 bio-card p-3.5 flex flex-col justify-between bg-gradient-to-b from-white to-teal-50/30">
+              <div class="flex items-center justify-between px-1">
+                <span class="px-3 py-1 rounded-lg bg-[#0F766E] text-white text-xs font-extrabold">
+                  Wound Healing — Scratch Assay
+                </span>
+              </div>
+
+              <!-- 4-Stage Visual Workflow SVG (Concise Numbered Stage Titles Only, Zero Sentences) -->
+              <svg viewBox="0 0 540 410" class="w-full h-full max-h-[395px]" xmlns="http://www.w3.org/2000/svg">
+                
+                <!-- STEP 1: Confluent Monolayer -->
+                <g transform="translate(8, 6)">
+                  <rect x="0" y="0" width="252" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+                  <circle cx="22" cy="22" r="11" fill="#0F766E"/>
+                  <text x="22" y="26" font-size="11" font-weight="800" text-anchor="middle" fill="#FFFFFF">1</text>
+                  <text x="40" y="25" font-size="11.5" font-weight="800" fill="#0F172A">Confluent Monolayer</text>
+
+                  <!-- Culture Well Cross-Section & Top View (80-90% Confluent HaCaT / CBA-310) -->
+                  <rect x="34" y="44" width="184" height="84" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8"/>
+                  <!-- Densely Packed Monolayer Cells -->
+                  <g fill="#5EEAD4" stroke="#0F766E" stroke-width="1.2">
+                    <ellipse cx="56" cy="62" rx="14" ry="8"/><ellipse cx="86" cy="62" rx="14" ry="8"/><ellipse cx="116" cy="62" rx="14" ry="8"/><ellipse cx="146" cy="62" rx="14" ry="8"/><ellipse cx="176" cy="62" rx="14" ry="8"/><ellipse cx="200" cy="62" rx="11" ry="8"/>
+                    <ellipse cx="56" cy="86" rx="14" ry="8"/><ellipse cx="86" cy="86" rx="14" ry="8"/><ellipse cx="116" cy="86" rx="14" ry="8"/><ellipse cx="146" cy="86" rx="14" ry="8"/><ellipse cx="176" cy="86" rx="14" ry="8"/><ellipse cx="200" cy="86" rx="11" ry="8"/>
+                    <ellipse cx="56" cy="110" rx="14" ry="8"/><ellipse cx="86" cy="110" rx="14" ry="8"/><ellipse cx="116" cy="110" rx="14" ry="8"/><ellipse cx="146" cy="110" rx="14" ry="8"/><ellipse cx="176" cy="110" rx="14" ry="8"/><ellipse cx="200" cy="110" rx="11" ry="8"/>
+                  </g>
+                  <text x="126" y="152" font-size="10.5" font-weight="800" text-anchor="middle" fill="#0F766E">HaCaT / CBA-310 (80–90%)</text>
+                </g>
+
+                <!-- Arrow 1 -> 2 -->
+                <path d="M262 94 H276" stroke="#0F766E" stroke-width="2.5"/>
+                <polygon points="280,94 273,89 273,99" fill="#0F766E"/>
+
+                <!-- STEP 2: Mechanical Scratch & Wash -->
+                <g transform="translate(280, 6)">
+                  <rect x="0" y="0" width="252" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+                  <circle cx="22" cy="22" r="11" fill="#0F766E"/>
+                  <text x="22" y="26" font-size="11" font-weight="800" text-anchor="middle" fill="#FFFFFF">2</text>
+                  <text x="40" y="25" font-size="11.5" font-weight="800" fill="#0F172A">Mechanical Scratch &amp; Wash</text>
+
+                  <rect x="34" y="44" width="184" height="84" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/>
+                  <!-- Left Monolayer Margin -->
+                  <g fill="#5EEAD4" stroke="#0F766E" stroke-width="1.2">
+                    <ellipse cx="56" cy="62" rx="14" ry="8"/><ellipse cx="84" cy="62" rx="13" ry="8"/>
+                    <ellipse cx="56" cy="86" rx="14" ry="8"/><ellipse cx="84" cy="86" rx="13" ry="8"/>
+                    <ellipse cx="56" cy="110" rx="14" ry="8"/><ellipse cx="84" cy="110" rx="13" ry="8"/>
+                  </g>
+                  <!-- Right Monolayer Margin -->
+                  <g fill="#5EEAD4" stroke="#0F766E" stroke-width="1.2">
+                    <ellipse cx="168" cy="62" rx="13" ry="8"/><ellipse cx="196" cy="62" rx="14" ry="8"/>
+                    <ellipse cx="168" cy="86" rx="13" ry="8"/><ellipse cx="196" cy="86" rx="14" ry="8"/>
+                    <ellipse cx="168" cy="110" rx="13" ry="8"/><ellipse cx="196" cy="110" rx="14" ry="8"/>
+                  </g>
+                  <!-- Linear Cell-Free Gap -->
+                  <rect x="102" y="46" width="48" height="80" fill="#FFFFFF" stroke="#94A3B8" stroke-dasharray="3 2"/>
+                  <!-- Sterile Pipette Tip -->
+                  <polygon points="154,32 164,37 130,96 123,93" fill="#1E3A8A" fill-opacity="0.82" stroke="#1E3A8A" stroke-width="1.5"/>
+                  <!-- Wash Arrows -->
+                  <path d="M126 102 V122" stroke="#0284C7" stroke-width="2" stroke-dasharray="2 2"/>
+                  <text x="126" y="152" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1E3A8A">Pipette Tip Gap + Debris Wash</text>
+                </g>
+
+                <!-- Arrow 2 -> 3 -->
+                <path d="M406 184 V202" stroke="#0F766E" stroke-width="2.5"/>
+                <polygon points="406,207 401,199 411,199" fill="#0F766E"/>
+
+                <!-- STEP 3: Bacteriocin Treatment (Bottom Right) -->
+                <g transform="translate(280, 208)">
+                  <rect x="0" y="0" width="252" height="194" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+                  <circle cx="22" cy="22" r="11" fill="#1E3A8A"/>
+                  <text x="22" y="26" font-size="11" font-weight="800" text-anchor="middle" fill="#FFFFFF">3</text>
+                  <text x="40" y="25" font-size="11.5" font-weight="800" fill="#0F172A">Bacteriocin Treatment</text>
+
+                  <!-- Micropipette Tip Dispensing -->
+                  <polygon points="118,38 134,38 129,66 123,66" fill="#0F766E"/>
+                  <path d="M126 70 C126 70, 121 77, 126 81 C131 77, 126 70, 126 70 Z" fill="#D97706"/>
+
+                  <!-- Treated Well -->
+                  <rect x="34" y="86" width="184" height="72" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+                  <g fill="#5EEAD4" stroke="#0F766E" stroke-width="1.2">
+                    <ellipse cx="56" cy="106" rx="14" ry="7.5"/><ellipse cx="84" cy="106" rx="13" ry="7.5"/>
+                    <ellipse cx="56" cy="134" rx="14" ry="7.5"/><ellipse cx="84" cy="134" rx="13" ry="7.5"/>
+                    <ellipse cx="168" cy="106" rx="13" ry="7.5"/><ellipse cx="196" cy="106" rx="14" ry="7.5"/>
+                    <ellipse cx="168" cy="134" rx="13" ry="7.5"/><ellipse cx="196" cy="134" rx="14" ry="7.5"/>
+                  </g>
+                  <text x="126" y="178" font-size="10" font-weight="800" text-anchor="middle" fill="#1E3A8A">Purified / Culture Fluid vs. Controls</text>
+                </g>
+
+                <!-- Arrow 3 -> 4 (Right to Left) -->
+                <path d="M278 305 H264" stroke="#0F766E" stroke-width="2.5"/>
+                <polygon points="260,305 267,300 267,310" fill="#0F766E"/>
+
+                <!-- STEP 4: Time-Lapse Microscopy (0–48 h) (Bottom Left) -->
+                <g transform="translate(8, 208)">
+                  <rect x="0" y="0" width="252" height="194" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+                  <circle cx="22" cy="22" r="11" fill="#0F766E"/>
+                  <text x="22" y="26" font-size="11" font-weight="800" text-anchor="middle" fill="#FFFFFF">4</text>
+                  <text x="40" y="25" font-size="11.5" font-weight="800" fill="#0F172A">Time-Lapse Microscopy (0–48 h)</text>
+
+                  <!-- Phase-Contrast Gap Narrowing Frames: 0h -> 24h -> 48h -->
+                  <g transform="translate(14, 42)">
+                    <!-- 0h -->
+                    <rect x="0" y="0" width="46" height="58" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+                    <rect x="2" y="2" width="12" height="54" fill="#5EEAD4"/>
+                    <rect x="32" y="2" width="12" height="54" fill="#5EEAD4"/>
+                    <text x="23" y="33" font-size="9.5" font-weight="800" text-anchor="middle" fill="#0F172A">0 h</text>
+
+                    <!-- 24h -->
+                    <rect x="54" y="0" width="46" height="58" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+                    <rect x="56" y="2" width="17" height="54" fill="#5EEAD4"/>
+                    <rect x="81" y="2" width="17" height="54" fill="#5EEAD4"/>
+                    <text x="77" y="33" font-size="9.5" font-weight="800" text-anchor="middle" fill="#0F172A">24 h</text>
+
+                    <!-- 48h -->
+                    <rect x="108" y="0" width="46" height="58" rx="6" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.6"/>
+                    <rect x="110" y="2" width="42" height="54" fill="#5EEAD4"/>
+                    <text x="131" y="33" font-size="9.5" font-weight="800" text-anchor="middle" fill="#0F172A">48 h</text>
+                  </g>
+
+                  <!-- Mini Area Closure Quantification Plot -->
+                  <g transform="translate(176, 42)">
+                    <rect x="0" y="0" width="64" height="58" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+                    <line x1="10" y1="48" x2="56" y2="48" stroke="#64748B" stroke-width="1.4"/>
+                    <line x1="10" y1="10" x2="10" y2="48" stroke="#64748B" stroke-width="1.4"/>
+                    <polyline points="12,44 32,28 52,14" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="12" cy="44" r="2.5" fill="#0F766E"/>
+                    <circle cx="32" cy="28" r="2.5" fill="#0F766E"/>
+                    <circle cx="52" cy="14" r="2.5" fill="#0F766E"/>
+                  </g>
+
+                  <!-- Bottom Summary Strip inside Step 4 -->
+                  <rect x="14" y="114" width="224" height="64" rx="8" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+                  <!-- Microscope Icon -->
+                  <g transform="translate(26, 120)">
+                    <rect x="4" y="44" width="28" height="5" rx="2" fill="#0F172A"/>
+                    <path d="M18 44 C28 44, 32 24, 22 15" stroke="#475569" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <rect x="12" y="4" width="8" height="18" rx="2" transform="rotate(-22 12 4)" fill="#0F766E"/>
+                    <line x1="6" y1="30" x2="26" y2="30" stroke="#D97706" stroke-width="2.5"/>
+                  </g>
+                  <text x="145" y="142" font-size="10.5" font-weight="800" text-anchor="middle" fill="#0F172A">Gap Width Narrowing</text>
+                  <text x="145" y="158" font-size="10" font-weight="800" text-anchor="middle" fill="#0F766E">% Wound Closure Area</text>
+                </g>
+
+              </svg>
+            </div>
+
+            <!-- RIGHT PANEL (45% / 5 cols): Anticancer Activity Assays (2x2 Grid, ONLY Method Acronym Headers) -->
+            <div class="lg:col-span-5 bio-card p-3.5 flex flex-col justify-between bg-gradient-to-b from-white to-blue-50/30">
+              <div class="flex items-center justify-between px-1">
+                <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-extrabold">
+                  Anticancer Activity Assays
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 flex-1 pt-2.5 min-h-0">
+                
+                <!-- Card 1: CCK-8 -->
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#D97706] text-white text-xs font-extrabold">CCK-8</span>
+                  </div>
+                  <svg viewBox="0 0 210 135" class="w-full h-auto max-h-[140px]" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="42" cy="34" r="16" fill="#EC4899"/>
+                    <text x="42" y="13" font-size="9.5" font-weight="800" text-anchor="middle" fill="#BE185D">WST-8</text>
+                    <path d="M42 54 V78" stroke="#D97706" stroke-width="2.5"/>
+                    <polygon points="42,84 37,76 47,76" fill="#D97706"/>
+                    <circle cx="42" cy="104" r="17" fill="#F59E0B"/>
+                    <text x="42" y="131" font-size="9.5" font-weight="800" text-anchor="middle" fill="#B45309">Formazan</text>
+
+                    <path d="M68 68 H88" stroke="#64748B" stroke-width="2"/>
+                    <polygon points="93,68 86,63 86,73" fill="#64748B"/>
+
+                    <!-- 96-Well Yellow/Orange Microplate (OD 450 nm) -->
+                    <g transform="translate(98, 12)">
+                      <rect x="0" y="0" width="102" height="96" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6"/>
+                      <circle cx="20" cy="20" r="7" fill="#FEF3C7" stroke="#FDE68A"/><circle cx="41" cy="20" r="7" fill="#FDE68A"/><circle cx="62" cy="20" r="7" fill="#FCD34D"/><circle cx="83" cy="20" r="7" fill="#FBBF24"/>
+                      <circle cx="20" cy="39" r="7" fill="#FDE68A"/><circle cx="41" cy="39" r="7" fill="#FCD34D"/><circle cx="62" cy="39" r="7" fill="#F59E0B"/><circle cx="83" cy="39" r="7" fill="#D97706"/>
+                      <circle cx="20" cy="58" r="7" fill="#FBBF24"/><circle cx="41" cy="58" r="7" fill="#F59E0B"/><circle cx="62" cy="58" r="7" fill="#D97706"/><circle cx="83" cy="58" r="7" fill="#B45309"/>
+                      <circle cx="20" cy="77" r="7" fill="#F59E0B"/><circle cx="41" cy="77" r="7" fill="#D97706"/><circle cx="62" cy="77" r="7" fill="#B45309"/><circle cx="83" cy="77" r="7" fill="#92400E"/>
+                      <text x="51" y="112" font-size="9.5" font-weight="800" text-anchor="middle" fill="#475569">OD 450 nm</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Card 2: CVSA -->
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-purple-700 text-white text-xs font-extrabold">CVSA</span>
+                  </div>
+                  <svg viewBox="0 0 210 135" class="w-full h-auto max-h-[140px]" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="20" y="10" width="170" height="106" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6"/>
+                    <circle cx="42" cy="28" r="8" fill="#F3E8FF" stroke="#CBD5E1"/><circle cx="66" cy="28" r="8" fill="#F3E8FF" stroke="#CBD5E1"/><circle cx="90" cy="28" r="8" fill="#E9D5FF" stroke="#CBD5E1"/>
+                    <circle cx="122" cy="28" r="8" fill="#6B21A8"/><circle cx="146" cy="28" r="8" fill="#581C87"/><circle cx="170" cy="28" r="8" fill="#6B21A8"/>
+
+                    <circle cx="42" cy="51" r="8" fill="#E9D5FF" stroke="#CBD5E1"/><circle cx="66" cy="51" r="8" fill="#D8B4FE" stroke="#CBD5E1"/><circle cx="90" cy="51" r="8" fill="#C084FC"/>
+                    <circle cx="122" cy="51" r="8" fill="#581C87"/><circle cx="146" cy="51" r="8" fill="#6B21A8"/><circle cx="170" cy="51" r="8" fill="#581C87"/>
+
+                    <circle cx="42" cy="74" r="8" fill="#C084FC"/><circle cx="66" cy="74" r="8" fill="#A855F7"/><circle cx="90" cy="74" r="8" fill="#9333EA"/>
+                    <circle cx="122" cy="74" r="8" fill="#6B21A8"/><circle cx="146" cy="74" r="8" fill="#581C87"/><circle cx="170" cy="74" r="8" fill="#6B21A8"/>
+
+                    <circle cx="42" cy="97" r="8" fill="#7E22CE"/><circle cx="66" cy="97" r="8" fill="#6B21A8"/><circle cx="90" cy="97" r="8" fill="#581C87"/>
+                    <circle cx="122" cy="97" r="8" fill="#581C87"/><circle cx="146" cy="97" r="8" fill="#6B21A8"/><circle cx="170" cy="97" r="8" fill="#581C87"/>
+                  </svg>
+                </div>
+
+                <!-- Card 3: SA-β-Gal -->
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#0F766E] text-white text-xs font-extrabold">SA-β-Gal</span>
+                  </div>
+                  <svg viewBox="0 0 210 135" class="w-full h-auto max-h-[140px]" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="85" y="4" width="40" height="14" rx="3" fill="#0F172A"/>
+                    <polygon points="90,18 120,18 114,34 96,34" fill="#0F766E"/>
+                    <polygon points="98,34 112,34 150,94 60,94" fill="#99F6E4" opacity="0.4"/>
+
+                    <line x1="14" y1="116" x2="196" y2="116" stroke="#64748B" stroke-width="2.2"/>
+
+                    <ellipse cx="36" cy="108" rx="14" ry="6" fill="#E2E8F0" stroke="#64748B" stroke-width="1.4"/>
+                    <circle cx="36" cy="108" r="2.8" fill="#475569"/>
+
+                    <ellipse cx="174" cy="108" rx="14" ry="6" fill="#E2E8F0" stroke="#64748B" stroke-width="1.4"/>
+                    <circle cx="174" cy="108" r="2.8" fill="#475569"/>
+
+                    <!-- Large Flattened Senescent Cell with Blue-Green X-gal Staining -->
+                    <path d="M62 115 C64 92, 84 84, 105 84 C126 84, 146 92, 148 115 Z" fill="#0D9488" fill-opacity="0.85" stroke="#0F766E" stroke-width="2"/>
+                    <ellipse cx="105" cy="103" rx="12" ry="5.5" fill="#115E59"/>
+                    <circle cx="86" cy="106" r="2.5" fill="#CCFBF1"/>
+                    <circle cx="124" cy="105" r="2.5" fill="#CCFBF1"/>
+                  </svg>
+                </div>
+
+                <!-- Card 4: FACS -->
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#1E3A8A] text-white text-xs font-extrabold">FACS</span>
+                  </div>
+                  <svg viewBox="0 0 210 135" class="w-full h-auto max-h-[140px]" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="18,12 46,12 37,34 27,34" fill="#475569"/>
+                    <line x1="32" y1="34" x2="32" y2="112" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="3 2"/>
+                    <circle cx="32" cy="48" r="4.5" fill="#0F766E"/>
+                    <circle cx="32" cy="70" r="4.5" fill="#DC2626"/>
+                    <circle cx="32" cy="92" r="4.5" fill="#1E3A8A"/>
+                    <line x1="8" y1="70" x2="62" y2="70" stroke="#D97706" stroke-width="2.5"/>
+
+                    <path d="M66 70 H82" stroke="#475569" stroke-width="1.8"/>
+                    <polygon points="87,70 81,66 81,74" fill="#475569"/>
+
+                    <!-- 4-Quadrant Scatter Plot (Annexin V vs. PI/7-AAD) -->
+                    <rect x="92" y="10" width="104" height="100" rx="7" fill="#F8FAFC" stroke="#475569" stroke-width="1.6"/>
+                    <line x1="144" y1="10" x2="144" y2="110" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <line x1="92" y1="60" x2="196" y2="60" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+                    <g fill="#0F766E">
+                      <circle cx="110" cy="90" r="3"/><circle cx="117" cy="85" r="4"/><circle cx="115" cy="94" r="3"/><circle cx="123" cy="90" r="3"/>
+                    </g>
+                    <g fill="#D97706">
+                      <circle cx="164" cy="88" r="3"/><circle cx="171" cy="83" r="4"/><circle cx="176" cy="92" r="3"/><circle cx="167" cy="95" r="3"/>
+                    </g>
+                    <g fill="#DC2626">
+                      <circle cx="165" cy="34" r="3"/><circle cx="172" cy="28" r="4"/><circle cx="178" cy="37" r="3"/><circle cx="169" cy="41" r="3"/>
+                    </g>
+                    <text x="144" y="123" font-size="8.5" font-weight="800" text-anchor="middle" fill="#475569">Annexin V / PI</text>
+                  </svg>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 5: CONCLUSIONS & OUTLOOK (3 CLEAN VISUAL COLUMNS)
+           ===================================================== -->
+      <section class="slide-panel" data-slide="5" aria-label="Slide 5: Conclusions and Outlook">
+        <div class="flex-1 flex flex-col justify-between px-7 py-5 md:px-10 md:py-6">
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              Conclusions &amp; Outlook
+            </h2>
+            <span class="font-mono-tech text-xs font-bold text-slate-500">05 / 05</span>
+          </div>
+
+          <!-- 3 Clean Visual Columns / Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-3.5 flex-1">
+            
+            <!-- Column 1: Key Takeaways -->
+            <div class="bio-card p-5 flex flex-col justify-between border-t-4 border-t-[#0F766E]">
+              <div>
+                <div class="flex items-center gap-2.5 mb-4">
+                  <div class="w-9 h-9 rounded-xl bg-teal-100 text-[#0F766E] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">1. Key Takeaways</h3>
+                </div>
+
+                <ul class="space-y-3 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+                  <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0F766E] mt-2 shrink-0"></span>
+                    <span><em>Enterococcus</em> bacteriocins combine proven antimicrobial potency with promising biomedical potential.</span>
+                  </li>
+                  <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0F766E] mt-2 shrink-0"></span>
+                    <span>Standardized <em>in vitro</em> assays separate safe regenerative concentrations from selective antitumor activity.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#0F766E]">
+                <span>Therapeutic Window</span>
+                <span>Regeneration vs. Oncology</span>
+              </div>
+            </div>
+
+            <!-- Column 2: Experimental Roadmap -->
+            <div class="bio-card p-5 flex flex-col justify-between border-t-4 border-t-[#1E3A8A] bg-gradient-to-b from-white to-blue-50/30">
+              <div>
+                <div class="flex items-center gap-2.5 mb-4">
+                  <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#1E3A8A] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">2. Experimental Roadmap</h3>
+                </div>
+
+                <ul class="space-y-3 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+                  <li class="p-3 rounded-xl bg-white border border-blue-200/80 shadow-sm">
+                    <span class="inline-block px-2 py-0.5 rounded bg-[#0F766E] text-white font-mono-tech text-[11px] font-bold mb-1">Phase 1</span>
+                    <div>Basal biocompatibility &amp; non-toxic dose selection (<strong>CCK-8</strong> / <strong>CVSA</strong>).</div>
+                  </li>
+                  <li class="p-3 rounded-xl bg-white border border-blue-200/80 shadow-sm">
+                    <span class="inline-block px-2 py-0.5 rounded bg-[#1E3A8A] text-white font-mono-tech text-[11px] font-bold mb-1">Phase 2</span>
+                    <div>Scratch migration kinetics (<strong>0–48 h</strong>) on <strong>HaCaT</strong> &amp; <strong>CBA-310</strong>.</div>
+                  </li>
+                  <li class="p-3 rounded-xl bg-white border border-blue-200/80 shadow-sm">
+                    <span class="inline-block px-2 py-0.5 rounded bg-[#D97706] text-white font-mono-tech text-[11px] font-bold mb-1">Phase 3</span>
+                    <div>Anticancer screening on tumor cells (<strong>CCK-8</strong>, <strong>CVSA</strong>, <strong>SA-β-Gal</strong>, <strong>FACS</strong>).</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Column 3: Acknowledgements -->
+            <div class="bio-card p-5 flex flex-col justify-between border-t-4 border-t-[#D97706] bg-gradient-to-b from-white to-amber-50/30">
+              <div>
+                <div class="flex items-center gap-2.5 mb-4">
+                  <div class="w-9 h-9 rounded-xl bg-amber-100 text-[#D97706] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">3. Acknowledgements</h3>
+                </div>
+
+                <!-- MHH Group -->
+                <div class="p-3.5 rounded-xl bg-white border border-teal-200/80 shadow-sm mb-3">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-50 text-[#0F766E] border border-teal-200 text-[11px] font-extrabold mb-1.5">
+                    Medizinische Hochschule Hannover (MHH)
+                  </span>
+                  <div class="text-xs sm:text-[13px] font-bold text-[#0F172A] leading-snug">
+                    Dr. rer. nat. Tetyana Yevsa
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    Kyrylo Baklan · Patrick Kaufhold
+                  </div>
+                </div>
+
+                <!-- ONU Group -->
+                <div class="p-3.5 rounded-xl bg-white border border-blue-200/80 shadow-sm">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-[#1E3A8A] border border-blue-200 text-[11px] font-extrabold mb-1.5">
+                    Odesa I.I. Mechnikov National University
+                  </span>
+                  <div class="text-xs sm:text-[13px] font-bold text-[#0F172A] leading-snug">
+                    PhD Andrii Merlich
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    Oleksandr Razitdinov
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-amber-200/60 text-center">
+                <span class="text-xs font-extrabold text-[#0F766E]">Thank you for your attention!</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       COLLAPSIBLE SPEAKER NOTES DRAWER (Shortcut: N)
+       ========================================================= -->
+  <aside id="notes-drawer" class="fixed inset-x-0 bottom-14 z-40 mx-auto max-w-4xl px-4 hidden">
+    <div class="bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl shadow-2xl p-4 sm:p-5 text-[#0F172A]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-[#0284C7] text-white text-xs font-bold">Speaker Script</span>
+          <span id="notes-timing-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#059669] border border-emerald-200 font-mono-tech text-xs font-bold">
+            ~30s · ~45 words
+          </span>
+          <span class="text-[11px] font-semibold text-slate-500 hidden sm:inline">
+            (Total deck: ~4 min 10 sec)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="copy-script-btn" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-bold border border-slate-300 transition">
+            Copy All Script
+          </button>
+          <button id="close-notes-btn" class="px-2.5 py-1 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition">
+            Hide [N]
+          </button>
+        </div>
+      </div>
+
+      <p id="notes-text" class="notes-scroll max-h-32 overflow-y-auto text-sm sm:text-[15px] leading-relaxed text-slate-800 select-text pr-1"></p>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       BOTTOM NAVIGATION BAR
+       ========================================================= -->
+  <footer id="bottom-bar" class="h-12 bg-white/90 backdrop-blur-md border-t border-slate-200 px-4 sm:px-6 flex items-center justify-between z-30 transition-opacity duration-200">
+    <div class="text-[11px] text-slate-500 hidden sm:block font-medium">
+      Keys: <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">→</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Space</kbd> · Notes <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">N</kbd> · Timer <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">T</kbd> · Fullscreen <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">F</kbd>
+    </div>
+
+    <div class="flex items-center gap-2 mx-auto sm:mx-0">
+      <button id="prev-btn" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-bold border border-slate-200 disabled:opacity-40 transition">
+        ← Prev
+      </button>
+
+      <div class="flex items-center gap-1.5" role="tablist">
+        <button data-goto="1" class="slide-dot w-7 h-7 rounded-lg text-xs font-extrabold transition bg-[#0F766E] text-white">1</button>
+        <button data-goto="2" class="slide-dot w-7 h-7 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">2</button>
+        <button data-goto="3" class="slide-dot w-7 h-7 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">3</button>
+        <button data-goto="4" class="slide-dot w-7 h-7 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">4</button>
+        <button data-goto="5" class="slide-dot w-7 h-7 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">5</button>
+      </div>
+
+      <button id="next-btn" class="px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold disabled:opacity-40 transition">
+        Next →
+      </button>
+    </div>
+
+    <div id="bottom-status" class="text-xs font-mono-tech font-bold text-slate-500 hidden sm:block">
+      Total Talk: ~4m 15s / 5m 00s
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // CONCISE ENGLISH SPEAKER NOTES (~415 WORDS, ~4m 15s TOTAL)
+    // =========================================================
+    const SPEAKER_NOTES = {
+      1: {
+        badge: "Slide 1 · ~25s · ~45 words",
+        text: "Good morning everyone. My name is Kateryna Petrenko, I am a fourth-year Biotechnology student working under Dr. Tetyana Yevsa here at MHH and Dr. Andrii Merlich in Odesa. Today I will present my project on the wound healing and anticancer activity of Enterococcus bacteriocins."
+      },
+      2: {
+        badge: "Slide 2 · ~50s · ~85 words",
+        text: "Bacteriocins are ribosomally synthesized antimicrobial peptides produced by lactic acid bacteria. Their mechanism of action is straightforward: they bind to target membrane receptors like Man-PTS or Lipid II and form pores, causing essential intracellular molecules such as potassium ions, ATP, and amino acids to leak out, which leads to bacterial cell death. In my previous research in Odesa with Enterococcus italicus ONU 547, we demonstrated up to 54% pathogen growth inhibition, about 50% biofilm reduction, and purified active fractions via chromatography."
+      },
+      3: {
+        badge: "Slide 3 · ~45s · ~80 words",
+        text: "Here at MHH, I am working with purified bacteriocins and cell-free culture fluids from Enterococcus italicus ONU 547 and Enterococcus faecium Vg, alongside Nisin, KPB, and MRS controls. Our study has two main aims: first, to assess biocompatibility and wound closure kinetics on HaCaT keratinocytes and CBA-310 fibroblasts; and second, to screen dose- and time-dependent anticancer activity on tumor cell lines across viability, senescence, and apoptosis readouts."
+      },
+      4: {
+        badge: "Slide 4 · ~80s · ~135 words",
+        text: "Here is our experimental workflow. For the wound healing scratch assay on the left, I first seed HaCaT keratinocytes or CBA-310 fibroblasts until they form an 80 to 90 percent confluent monolayer. Next, I create a uniform linear gap using a sterile pipette tip and wash away detached cells. Then, I add non-toxic concentrations of our purified bacteriocins or culture fluids and capture time-lapse phase-contrast images at 0, 24, and 48 hours to measure gap narrowing and wound closure area. For the anticancer assays on the right—CCK-8, CVSA, beta-Gal, and FACS—my colleague Kateryna has already presented some of these methods in her talk, and Oleksandr will present the remaining protocols right after me."
+      },
+      5: {
+        badge: "Slide 5 · ~35s · ~65 words",
+        text: "To conclude, combining scratch migration assays with multiparametric viability and apoptosis readouts will allow us to define the therapeutic window of Enterococcus bacteriocins for tissue regeneration and oncology. Our next steps are basal toxicity dose selection, scratch kinetics, and tumor cell screening. I sincerely thank Dr. Tetyana Yevsa's group at MHH and Dr. Andrii Merlich's team in Odesa. Thank you for your attention."
+      }
+    };
+// ... existing code ... -->
